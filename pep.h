@@ -359,7 +359,9 @@ static void _pep_arith_encode_normalize( _pep_ac_encode* const ac )
 // Getting current frequency by doing reverse trasformation
 static uint32_t _pep_arith_decode_curr_freq( _pep_ac_decode* const ac, const uint32_t scale )
 {
+	if( scale == 0 ) return 0;
 	ac->range /= scale;
+	if( ac->range == 0 ) return 0;
 	uint32_t result = ( ac->code - ac->low ) / ( ac->range );
 	return result;
 }
@@ -370,7 +372,7 @@ static void _pep_arith_decode_update( _pep_ac_decode* const ac, const _pep_prob 
 	ac->low += ac->range * prob.low;
 	ac->range *= prob.high - prob.low;
 
-	while( 1 )
+	while( ac->range != 0 )
 	{
 		if( ( ac->low ^ ( ac->low + ac->range ) ) >= PEP_CODE_MAX_VALUE )
 		{
